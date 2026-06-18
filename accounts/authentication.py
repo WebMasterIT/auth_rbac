@@ -5,7 +5,7 @@ from .models import User, TokenBlacklist
 
 
 class JWTAuthentication(authentication.BaseAuthentication):
-    """Читает 'Authorization: Bearer <access_token>', проверяет токен и кладёт наш объект User в request.user."""
+    """Читает 'Authorization: Bearer <access_token>', проверяет токен и кладёт объект User в request.user."""
     keyword = "Bearer"
 
     def authenticate(self, request):
