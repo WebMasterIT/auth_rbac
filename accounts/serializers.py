@@ -20,12 +20,12 @@ class RegisterSerializer(serializers.Serializer):
 
     def validate_email(self, value):
         if User.objects.filter(email__iexact=value).exists():
-            raise serializers.ValidationError("Email already registered.")
+            raise serializers.ValidationError("Данный Email уже зарегестрирован.")
         return value.lower()
 
     def validate(self, attrs):
         if attrs["password"] != attrs["password2"]:
-            raise serializers.ValidationError({"password2": "Passwords do not match."})
+            raise serializers.ValidationError({"password2": "Пароли не совпадают."})
         return attrs
 
     def create(self, validated):

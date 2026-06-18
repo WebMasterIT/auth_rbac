@@ -18,9 +18,8 @@ DEBUG = os.environ.get("DEBUG", "1") == "1"
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "*").split(",")
 
 INSTALLED_APPS = [
-    # contenttypes + auth are kept ONLY so Django's password hashers and the
-    # AnonymousUser class stay importable. We do NOT use Django's auth backend,
-    # its User model, its login, or DRF's built-in permission system.
+    # contenttypes + auth оставлены для хешеров паролей Django и класса AnonymousUser
+    # Не используется Django-аутентификация
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "rest_framework",
@@ -29,7 +28,7 @@ INSTALLED_APPS = [
     "business",
 ]
 
-# Stateless token API: no sessions, no Django auth middleware.
+# Stateless-API на токенах: без сессий и без middleware аутентификации Django
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -62,12 +61,11 @@ USE_TZ = True
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["accounts.authentication.JWTAuthentication"],
-    "DEFAULT_PERMISSION_CLASSES": ["access.permissions.IsAuthenticated"],
-    # When no authenticator succeeds, request.user is None (not Django's AnonymousUser).
+    "DEFAULT_PERMISSION_CLASSES": ["access.permissions.IsAuthenticated"], 
     "UNAUTHENTICATED_USER": None,
 }
 
-# --- JWT settings ---
+# --- настройки JWT  ---
 JWT_SECRET = os.environ.get("JWT_SECRET", SECRET_KEY)
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=int(os.environ.get("ACCESS_MIN", "15")))

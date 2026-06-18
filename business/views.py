@@ -1,6 +1,4 @@
-"""Mock business objects. No DB tables here on purpose: the views simply
-return fake data IF the user is allowed, otherwise the permission layer
-produces 401 (not logged in) or 403 (logged in but not allowed)."""
+"""Mock-объекты бизнес-приложения. Таблиц в БД намеренно нет: view отдают фиктивные данные, если у пользователя есть доступ, иначе слой прав выдаёт 401 (не залогинен) или 403 (залогинен, но нет прав)."""
 from rest_framework.views import APIView
 from rest_framework.response import Response
 

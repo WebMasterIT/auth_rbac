@@ -4,16 +4,14 @@ from django.contrib.auth.hashers import make_password, check_password
 
 
 class User(models.Model):
-    """Custom user. Not based on Django's auth.User. Password hashing reuses
-    Django's PBKDF2 hashers (a crypto primitive), but identity, login, tokens
-    and permissions are all implemented by this project."""
+    """Собственный пользователь. Не наследует встроенный Django auth.User. Для хеширования пароля используются хешеры Django (PBKDF2).Личность, логин, токены и права реализованы самостоятельно"""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email = models.EmailField(unique=True)
     password_hash = models.CharField(max_length=255)
     first_name = models.CharField(max_length=150)
     last_name = models.CharField(max_length=150, blank=True)
     middle_name = models.CharField(max_length=150, blank=True)
-    is_active = models.BooleanField(default=True)   # soft delete -> False
+    is_active = models.BooleanField(default=True)    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -30,7 +28,7 @@ class User(models.Model):
         return check_password(raw_password, self.password_hash)
 
     def has_perm(self, resource, action):
-        """True if any of the user's roles grants (resource, action)."""
+        """True, если хотя бы одна роль пользователя даёт право (resource, action)"""
         from access.models import Permission
         return Permission.objects.filter(
             role_links__role__user_links__user=self,
@@ -43,8 +41,7 @@ class User(models.Model):
         return self.has_perm("rbac", "manage")
 
 
-class TokenBlacklist(models.Model):
-    """Revoked refresh-token ids (jti). Enables real logout on a JWT system."""
+class TokenBlacklist(models.Model): 
     jti = models.UUIDField(primary_key=True)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="revoked_tokens")
     expires_at = models.DateTimeField()

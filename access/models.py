@@ -12,8 +12,7 @@ class Role(models.Model):
         return self.name
 
 
-class Permission(models.Model):
-    """A single right = (resource, action). E.g. ('documents', 'read')."""
+class Permission(models.Model): 
     resource = models.CharField(max_length=64)
     action = models.CharField(max_length=32)
     description = models.CharField(max_length=255, blank=True)
@@ -26,8 +25,7 @@ class Permission(models.Model):
         return f"{self.resource}:{self.action}"
 
 
-class RolePermission(models.Model):
-    """Explicit join table Role <-> Permission."""
+class RolePermission(models.Model): 
     role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name="permission_links")
     permission = models.ForeignKey(Permission, on_delete=models.CASCADE, related_name="role_links")
 
@@ -36,8 +34,7 @@ class RolePermission(models.Model):
         unique_together = ("role", "permission")
 
 
-class UserRole(models.Model):
-    """Explicit join table User <-> Role."""
+class UserRole(models.Model): 
     user = models.ForeignKey("accounts.User", on_delete=models.CASCADE, related_name="role_links")
     role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name="user_links")
 

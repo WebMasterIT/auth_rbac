@@ -5,14 +5,14 @@ from access.models import Role, Permission, RolePermission, UserRole
 RESOURCES = ["documents", "reports"]
 ACTIONS = ["read", "create", "update", "delete"]
 
-# role_name -> list of (resource, action)
+# имя_роли -> список пар (ресурс, действие)
 ROLE_PERMS = {
     "admin": [(r, a) for r in RESOURCES for a in ACTIONS] + [("rbac", "manage")],
     "manager": [(r, a) for r in RESOURCES for a in ("read", "create", "update")],
     "viewer": [(r, "read") for r in RESOURCES],
 }
 
-# email -> (first_name, password, role)
+# email -> (имя, пароль, роль)
 USERS = {
     "admin@example.com":   ("Alice",   "Admin12345",   "admin"),
     "manager@example.com": ("Bob",     "Manager12345", "manager"),
@@ -20,11 +20,9 @@ USERS = {
 }
 
 
-class Command(BaseCommand):
-    help = "Seed roles, permissions and test users."
-
+class Command(BaseCommand): 
     def handle(self, *args, **opts):
-        # permissions
+        # права
         perms = {}
         for r in RESOURCES:
             for a in ACTIONS:
@@ -34,7 +32,7 @@ class Command(BaseCommand):
             resource="rbac", action="manage",
             defaults={"description": "Manage roles & permissions"})
 
-        # roles + role_permissions
+        # роли + связи роль-право
         roles = {}
         for name, pairs in ROLE_PERMS.items():
             role, _ = Role.objects.get_or_create(name=name)
@@ -42,7 +40,7 @@ class Command(BaseCommand):
             for pair in pairs:
                 RolePermission.objects.get_or_create(role=role, permission=perms[pair])
 
-        # users + user_roles
+        # пользователи + связи пользователь-роль
         for email, (first, pwd, role_name) in USERS.items():
             user, created = User.objects.get_or_create(
                 email=email, defaults={"first_name": first})
@@ -52,5 +50,5 @@ class Command(BaseCommand):
             UserRole.objects.get_or_create(user=user, role=roles[role_name])
 
         self.stdout.write(self.style.SUCCESS(
-            "Seeded: 3 roles, %d permissions, 3 users "
-            "(admin@/manager@/viewer@ example.com)." % Permission.objects.count()))
+            "Создано: 3 роли, %d прав, 3 пользователя"
+            "(admin@/manager@/viewer@ example.com)" % Permission.objects.count()))

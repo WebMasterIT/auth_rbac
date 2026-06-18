@@ -34,7 +34,7 @@ class LoginView(APIView):
         except User.DoesNotExist:
             user = None
         if user is None or not user.is_active or not user.check_password(s.validated_data["password"]):
-            return Response({"detail": "Invalid credentials."},
+            return Response({"detail": "Неверный email или пароль."},
                             status=status.HTTP_401_UNAUTHORIZED)
         return Response(issue_pair(user), status=status.HTTP_200_OK)
 
@@ -48,15 +48,15 @@ class RefreshView(APIView):
         try:
             payload = decode_token(s.validated_data["refresh"])
         except jwt.InvalidTokenError:
-            return Response({"detail": "Invalid token."}, status=401)
+            return Response({"detail": "Недействительный токен."}, status=401)
         if payload.get("type") != "refresh":
-            return Response({"detail": "Wrong token type."}, status=401)
+            return Response({"detail": "Неверный тип токена."}, status=401)
         if TokenBlacklist.objects.filter(jti=payload.get("jti")).exists():
-            return Response({"detail": "Token revoked."}, status=401)
+            return Response({"detail": "Токен отозван."}, status=401)
         try:
             user = User.objects.get(id=payload["sub"], is_active=True)
         except (User.DoesNotExist, ValueError, KeyError):
-            return Response({"detail": "User not found."}, status=401)
+            return Response({"detail": "Пользователь не найден."}, status=401)
         return Response({"access": make_access_token(user)})
 
 
@@ -69,9 +69,9 @@ class LogoutView(APIView):
         try:
             payload = decode_token(s.validated_data["refresh"])
         except jwt.InvalidTokenError:
-            return Response({"detail": "Invalid token."}, status=400)
+            return Response({"detail": "Недействительный токен."}, status=400)
         if payload.get("type") != "refresh":
-            return Response({"detail": "Provide a refresh token."}, status=400)
+            return Response({"detail": "Требуется refresh-токен."}, status=400)
         TokenBlacklist.objects.get_or_create(
             jti=payload["jti"],
             defaults={
@@ -94,8 +94,7 @@ class MeView(APIView):
         s.save()
         return Response(s.data)
 
-    def delete(self, request):
-        # Soft delete: account stays in DB, but can no longer log in.
+    def delete(self, request): 
         user = request.user
         user.is_active = False
         user.save(update_fields=["is_active"])

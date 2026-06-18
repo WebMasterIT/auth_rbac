@@ -38,7 +38,7 @@ class PermissionDetail(RetrieveUpdateDestroyAPIView):
 # ---- assignments ----
 
 class RolePermissions(APIView):
-    """Grant / revoke a permission for a role."""
+    """Выдать / отозвать право у роли"""
     permission_classes = [IsAdmin]
 
     def post(self, request, role_id):
@@ -55,7 +55,7 @@ class RolePermissions(APIView):
 
 
 class UserRoles(APIView):
-    """Assign / revoke a role for a user, and read a user's effective rights."""
+    """Назначить / снять роль пользователю и получить его эффективные права"""
     permission_classes = [IsAdmin]
 
     def get(self, request, user_id):
@@ -73,7 +73,7 @@ class UserRoles(APIView):
         user = User.objects.get(pk=user_id)
         role = Role.objects.get(pk=request.data["role_id"])
         UserRole.objects.get_or_create(user=user, role=role)
-        return Response({"detail": "role assigned"}, status=status.HTTP_201_CREATED)
+        return Response({"detail": "роль назначена"}, status=status.HTTP_201_CREATED)
 
     def delete(self, request, user_id):
         UserRole.objects.filter(
